@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scholarship Portal (Demo)</title>
+
+  <!-- Minimal modern styling -->
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#fff;
+      --muted:#6c757d;
+      --accent:#0d6efd;
+      --success:#198754;
+      --danger:#dc3545;
+      --radius:12px;
+      --input-pad:.75rem;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#222}
+    .nav{
+      background:var(--card);
+      padding:14px 20px;
+      box-shadow:0 1px 0 rgba(16,24,40,.04);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .brand{font-weight:700}
+    .wrap{max-width:1100px;margin:28px auto;padding:0 16px}
+    .center{
+      min-height:68vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:22px;
+      width:100%;
+      box-shadow:0 8px 24px rgba(10,15,30,.06);
+    }
+    .card.small{max-width:520px}
+    label{display:block;margin-bottom:6px;font-weight:600}
+    input, textarea, select{
+      width:100%;
+      border-radius:10px;
+      padding:var(--input-pad);
+      border:1px solid #e6eef8;
+      background:linear-gradient(180deg, #fff, #fbfdff);
+      outline:none;
+      font-size:15px;
+      box-shadow:inset 0 -1px 0 rgba(10,20,40,.02);
+    }
+    .row{display:flex;gap:12px}
+    .col{flex:1}
+    .mb{margin-bottom:14px}
+    .btn{
+      display:inline-block;padding:.6rem 1rem;border-radius:10px;border:0;font-weight:600;
+      cursor:pointer;background:var(--accent);color:#fff;
+      box-shadow:0 6px 18px rgba(13,110,253,.12)
+    }
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(13,110,253,.12);box-shadow:none}
+    .btn.success{background:var(--success);box-shadow:0 6px 18px rgba(25,135,84,.12)}
+    .btn.danger{background:var(--danger)}
+    .small-muted{color:var(--muted);font-size:0.95rem}
+    .sch-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    .sch-item{padding:14px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfdff);box-shadow:0 6px 16px rgba(10,20,40,.04)}
+    .sch-item h4{margin:0 0 6px 0}
+    .hidden{display:none}
+    .top-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .app-list{margin-top:14px}
+    .note{font-size:0.95rem;color:var(--muted)}
+    .alert{padding:10px 12px;border-radius:10px;margin-bottom:12px}
+    .alert.success{background:rgba(25,135,84,.08);color:var(--success);border:1px solid rgba(25,135,84,.12)}
+    .alert.warn{background:rgba(255,193,7,.08);color:#856404;border:1px solid rgba(255,193,7,.18)}
+    .alert.danger{background:rgba(220,53,69,.06);color:var(--danger);border:1px solid rgba(220,53,69,.12)}
+    footer{color:var(--muted);text-align:center;padding:18px 0}
+    @media (max-width:640px){ .row{flex-direction:column} }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="brand">Scholarship Portal</div>
+    <div id="nav-right" class="small-muted"></div>
+  </nav>
+
+  <main class="wrap">
+    <!-- Containers for each "page" - we show/hide by JS -->
+    <section id="login-page" class="center">
+      <div class="card small">
+        <h3>Sign in</h3>
+        <p class="note">Demo credential: <code>student1 / password123</code></p>
+        <div id="login-msg" class="hidden"></div>
+
+        <form id="login-form" onsubmit="return handleLogin(event)">
+          <div class="mb">
+            <label>Username</label>
+            <input id="login-username" required />
+          </div>
+          <div class="mb">
+            <label>Password</label>
+            <input id="login-password" type="password" required />
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn">Login</button>
+            <button type="button" class="btn ghost" onclick="fillDemo()">Fill demo</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="bank-page" class="center hidden">
+      <div class="card small">
+        <h3>Bank Account Details</h3>
+        <div id="bank-msg" class="hidden"></div>
+        <form id="bank-form" onsubmit="return handleBankSubmit(event)">
+          <div class="mb">
+            <label>Bank Name</label>
+            <input id="bank-name" required placeholder="e.g. State Bank" />
+          </div>
+          <div class="mb">
+            <label>Account Number</label>
+            <input id="bank-account" required placeholder="Numeric account number" />
+          </div>
+          <div class="mb">
+            <label>IFSC Code</label>
+            <input id="bank-ifsc" required placeholder="e.g. SBIN0000123" />
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn">Submit</button>
+            <button type="button" class="btn ghost" onclick="logout()">Logout</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="seeding-page" class="center hidden">
+      <div class="card small text-center">
+        <h3>Seeding Status</h3>
+        <div id="seeding-msg" class="mb"></div>
+        <div id="seeding-actions" style="display:flex;justify-content:center;gap:10px"></div>
+        <div style="margin-top:12px"><button class="btn ghost" onclick="goTo('bank')">Edit Bank Details</button></div>
+      </div>
+    </section>
+
+    <section id="seed-account-page" class="center hidden">
+      <div class="card small">
+        <h3>Seed Your Account</h3>
+        <div id="seed-msg" class="hidden"></div>
+        <form id="seed-form" onsubmit="return handleSeeding(event)">
+          <div class="mb">
+            <label>Full name</label>
+            <input id="seed-fullname" required />
+          </div>
+          <div class="mb">
+            <label>Aadhar / ID Number</label>
+            <input id="seed-id" required />
+          </div>
+          <div class="mb">
+            <label>Address</label>
+            <input id="seed-address" required />
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn success">Submit for Seeding</button>
+            <button type="button" class="btn ghost" onclick="goTo('seeding')">Back</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="scholarships-page" class="hidden">
+      <div class="card">
+        <div class="top-row mb">
+          <div>
+            <h3 style="margin:0">Available Scholarships</h3>
+            <div class="small-muted">Click Apply to reveal the application form</div>
+          </div>
+          <div>
+            <button class="btn ghost" onclick="goTo('seeding')">Seeding Status</button>
+            <button class="btn ghost" onclick="logout()">Logout</button>
+          </div>
+        </div>
+
+        <div id="sch-list" class="sch-list"></div>
+
+        <div class="app-list">
+          <h4 style="margin-bottom:6px">Your Applications</h4>
+          <div id="applications-area" class="small-muted">No applications yet.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Demo portal — UI only. Replace localStorage logic with a server & database in production.
+  </footer>
+
+  <!-- Script: app logic using localStorage to simulate server -->
+  <script>
+    /* ---------- Demo data and utilities ---------- */
+
+    // Demo scholarships
+    const SCHOLARSHIPS = [
+      { id:1, name:'Merit Scholarship', description:'For students with outstanding academic achievement.'},
+      { id:2, name:'Need-Based Aid', description:'Support based on financial need.'},
+      { id:3, name:'STEM Women Scholarship', description:'Encourages women pursuing STEM degrees.'}
+    ];
+
+    // Demo credential. In a real app, never store credentials like this in client code.
+    const DEMO_USER = { username:'student1', password:'password123' };
+
+    // Storage keys
+    const KEY_USER = 'portal_user';         // object: { username }
+    const KEY_DATA = 'portal_data';         // object keyed by username: { bankDetails, seeded, seedingInfo, applications:[] }
+
+    /* ---------- Navigation helpers ---------- */
+
+    function $(id){ return document.getElementById(id) }
+    function showSection(id){
+      ['login-page','bank-page','seeding-page','seed-account-page','scholarships-page'].forEach(s=>{
+        const el = $(s);
+        if(!el) return;
+        el.classList.toggle('hidden', s !== id);
+      });
+      updateNav();
+    }
+    function goTo(page){
+      if(page==='login') showSection('login-page');
+      if(page==='bank') showSection('bank-page');
+      if(page==='seeding') {
+        renderSeedingStatus();
+        showSection('seeding-page');
+      }
+      if(page==='seed-account') showSection('seed-account-page');
+      if(page==='scholarships') {
+        renderScholarships();
+        showSection('scholarships-page');
+      }
+    }
+
+    function updateNav(){
+      const right = $('nav-right') || document.getElementById('nav-right');
+      const user = getCurrentUser();
+      if(user){
+        right.innerHTML = `Logged in as <strong>${escapeHtml(user.username)}</strong> &nbsp; <button class="btn ghost" style="padding:.35rem .6rem;font-size:0.9rem" onclick="logout()">Logout</button>`;
+      } else {
+        right.innerHTML = '';
+      }
+    }
+
+    /* ---------- Storage and user management ---------- */
+
+    function loadData(){
+      const raw = localStorage.getItem(KEY_DATA);
+      return raw ? JSON.parse(raw) : {};
+    }
+    function saveData(obj){
+      localStorage.setItem(KEY_DATA, JSON.stringify(obj));
+    }
+    function getUserData(username){
+      const data = loadData();
+      return data[username] || { bankDetails:null, seeded:false, seedingInfo:null, applications:[] };
+    }
+    function setUserData(username, payload){
+      const data = loadData();
+      data[username] = payload;
+      saveData(data);
+    }
+    function setCurrentUser(username){
+      localStorage.setItem(KEY_USER, JSON.stringify({ username }));
+      updateNav();
+    }
+    function clearCurrentUser(){
+      localStorage.removeItem(KEY_USER);
+      updateNav();
+    }
+    function getCurrentUser(){
+      const raw = localStorage.getItem(KEY_USER);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    /* ---------- Page actions ---------- */
+
+    function fillDemo(){
+      $('login-username').value = DEMO_USER.username;
+      $('login-password').value = DEMO_USER.password;
+    }
+
+    function handleLogin(ev){
+      ev.preventDefault();
+      const u = $('login-username').value.trim();
+      const p = $('login-password').value;
+      const msg = $('login-msg');
+      msg.className = 'hidden';
+      if(u===DEMO_USER.username && p===DEMO_USER.password){
+        setCurrentUser(u);
+        // ensure user has data object
+        const cur = getUserData(u);
+        setUserData(u, cur);
+        showToast('Login successful', 'success');
+        goTo('bank');
+      } else {
+        showToast('Invalid username or password', 'danger', 'login-msg');
+      }
+      return false;
+    }
+
+    function handleBankSubmit(ev){
+      ev.preventDefault();
+      const user = getCurrentUser();
+      if(!user) { goTo('login'); return false; }
+      const bankName = $('bank-name').value.trim();
+      const account = $('bank-account').value.trim();
+      const ifsc = $('bank-ifsc').value.trim();
+
+      // Basic validation
+      if(!bankName || !account || !ifsc){
+        showToast('Please fill all bank details.', 'danger', 'bank-msg');
+        return false;
+      }
+
+      // Save
+      const ud = getUserData(user.username);
+      ud.bankDetails = { bankName, accountNumber: account, ifsc };
+      // Demo rule: account number length even -> seeded
+      ud.seeded = (/^\\d+$/.test(account) && (account.length % 2 === 0));
+      setUserData(user.username, ud);
+      showToast('Bank details submitted', 'success');
+      goTo('seeding');
+      return false;
+    }
+
+    function renderSeedingStatus(){
+      const user = getCurrentUser();
+      if(!user){ goTo('login'); return; }
+      const ud = getUserData(user.username);
+      const msgEl = $('seeding-msg');
+      const actions = $('seeding-actions');
+      msgEl.innerHTML = '';
+      actions.innerHTML = '';
+
+      if(ud.seeded){
+        msgEl.innerHTML = `<div class="alert success">Account Seeded — your bank is linked for scholarship disbursal.</div>`;
+        const proceed = document.createElement('button');
+        proceed.className='btn success';
+        proceed.textContent='Proceed to Scholarships';
+        proceed.onclick = ()=> goTo('scholarships');
+        const edit = document.createElement('button');
+        edit.className='btn ghost';
+        edit.textContent='Edit Bank Details';
+        edit.onclick = ()=> goTo('bank');
+        actions.appendChild(proceed);
+        actions.appendChild(edit);
+      } else {
+        msgEl.innerHTML = `<div class="alert warn">Account Not Seeded — you need to seed your account to receive funds.</div>`;
+        const seed = document.createElement('button');
+        seed.className='btn';
+        seed.textContent='Seed Account';
+        seed.onclick = ()=> goTo('seed-account');
+        const edit = document.createElement('button');
+        edit.className='btn ghost';
+        edit.textContent='Edit Bank Details';
+        edit.onclick = ()=> goTo('bank');
+        actions.appendChild(seed);
+        actions.appendChild(edit);
+      }
+    }
+
+    function handleSeeding(ev){
+      ev.preventDefault();
+      const user = getCurrentUser();
+      if(!user){ goTo('login'); return false; }
+      const full = $('seed-fullname').value.trim();
+      const idno = $('seed-id').value.trim();
+      const addr = $('seed-address').value.trim();
+      if(!full || !idno || !addr){ showToast('Please fill all fields', 'danger', 'seed-msg'); return false; }
+      const ud = getUserData(user.username);
+      ud.seedingInfo = { fullName: full, idNumber: idno, address: addr, seededAt: new Date().toISOString() };
+      ud.seeded = true;
+      setUserData(user.username, ud);
+      showToast('Account seeding submitted and completed', 'success');
+      goTo('seeding');
+      return false;
+    }
+
+    function renderScholarships(){
+      const user = getCurrentUser();
+      if(!user){ goTo('login'); return; }
+      const ud = getUserData(user.username);
+      if(!ud.seeded){
+        showToast('Your account is not seeded. Please seed it before applying.', 'warn');
+        goTo('seeding');
+        return;
+      }
+      const container = $('sch-list');
+      container.innerHTML = '';
+      SCHOLARSHIPS.forEach(s=>{
+        const div = document.createElement('div');
+        div.className = 'sch-item';
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+            <div>
+              <h4>${escapeHtml(s.name)}</h4>
+              <div class="small-muted">${escapeHtml(s.description)}</div>
+            </div>
+            <div>
+              <button class="btn ghost" onclick="toggleAppForm(${s.id})">Apply</button>
+            </div>
+          </div>
+          <div id="appform-${s.id}" class="hidden" style="margin-top:12px">
+            <form onsubmit="return submitApplication(event, ${s.id})">
+              <div class="row mb">
+                <div class="col">
+                  <label>Full Name</label>
+                  <input name="full_name" value="${escapeAttr(ud.seedingInfo?.fullName || '')}" required />
+                </div>
+                <div class="col">
+                  <label>Contact Number</label>
+                  <input name="contact" required />
+                </div>
+              </div>
+              <div class="mb">
+                <label>Address</label>
+                <input name="address" value="${escapeAttr(ud.seedingInfo?.address || '')}" required />
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn success" type="submit">Submit Application</button>
+                <button type="button" class="btn ghost" onclick="toggleAppForm(${s.id}, true)">Cancel</button>
+              </div>
+            </form>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      renderApplicationsList();
+    }
+
+    function toggleAppForm(id, hide=false){
+      const el = document.getElementById(`appform-${id}`);
+      if(!el) return;
+      if(hide) el.classList.add('hidden');
+      else el.classList.toggle('hidden');
+    }
+
+    function submitApplication(ev, scholarshipId){
+      ev.preventDefault();
+      const form = ev.target;
+      const full = form.full_name.value.trim();
+      const contact = form.contact.value.trim();
+      const addr = form.address.value.trim();
+      if(!full || !contact || !addr){ showToast('Please fill all application fields', 'danger'); return false; }
+      const user = getCurrentUser();
+      if(!user){ goTo('login'); return false; }
+      const ud = getUserData(user.username);
+      const s = SCHOLARSHIPS.find(x=>x.id===scholarshipId);
+      if(!s) { showToast('Scholarship not found', 'danger'); return false; }
+      ud.applications.push({
+        scholarshipId: s.id, scholarshipName: s.name,
+        fullName: full, contact, address: addr, appliedAt: new Date().toISOString()
+      });
+      setUserData(user.username, ud);
+      showToast(`Application submitted for "${s.name}"`, 'success');
+      renderApplicationsList();
+      // hide the form
+      document.getElementById(`appform-${scholarshipId}`).classList.add('hidden');
+      return false;
+    }
+
+    function renderApplicationsList(){
+      const user = getCurrentUser();
+      if(!user){ $('applications-area').innerText = 'No applications yet.'; return; }
+      const ud = getUserData(user.username);
+      const area = $('applications-area');
+      if(!ud.applications || ud.applications.length===0){
+        area.innerHTML = '<div class="small-muted">No applications yet.</div>';
+        return;
+      }
+      const ul = document.createElement('ul');
+      ul.style.paddingLeft='18px';
+      ud.applications.forEach(app=>{
+        const li = document.createElement('li');
+        li.style.marginBottom='8px';
+        li.innerHTML = `<strong>${escapeHtml(app.scholarshipName)}</strong> — Submitted (${escapeHtml(app.fullName)}) <div class="small-muted" style="font-size:0.9rem">on ${new Date(app.appliedAt).toLocaleString()}</div>`;
+        ul.appendChild(li);
+      });
+      area.innerHTML = '';
+      area.appendChild(ul);
+    }
+
+    /* ---------- Misc ---------- */
+
+    function logout(){
+      clearCurrentUser();
+      showToast('Logged out', 'success');
+      goTo('login');
+    }
+
+    function showToast(message, type='success', targetId=null){
+      const el = targetId ? $(targetId) : null;
+      const container = el || document.createElement('div');
+      container.className='alert ' + (type==='success' ? 'success' : type==='danger' ? 'danger' : 'warn');
+      container.textContent = message;
+      if(!el){
+        // show near top
+        document.querySelector('.wrap').prepend(container);
+        setTimeout(()=> container.remove(), 3000);
+      } else {
+        el.className='';
+        el.classList.add('alert', (type==='success' ? 'success' : type==='danger' ? 'danger' : 'warn'));
+        el.textContent = message;
+        el.classList.remove('hidden');
+        setTimeout(()=>{ if(el) el.classList.add('hidden'); }, 3500);
+      }
+    }
+
+    // Escape helpers
+    function escapeHtml(s){ if(!s) return ''; return s.replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; }); }
+    function escapeAttr(s){ return escapeHtml(s).replace(/"/g,'&quot;'); }
+
+    /* ---------- On load: check login state ---------- */
+    (function init(){
+      updateNav();
+      const u = getCurrentUser();
+      if(u){
+        // if bank details exist, show seeding status; otherwise show bank page
+        const ud = getUserData(u.username);
+        if(!ud.bankDetails) goTo('bank'); else goTo('seeding');
+      } else {
+        goTo('login');
+      }
+      // Pre-populate demo user data if missing (so demo works repeatedly)
+      const data = loadData();
+      if(!data[DEMO_USER.username]){
+        data[DEMO_USER.username] = { bankDetails:null, seeded:false, seedingInfo:null, applications:[] };
+        saveData(data);
+      }
+    })();
+
+  </script>
+</body>
+</html>
